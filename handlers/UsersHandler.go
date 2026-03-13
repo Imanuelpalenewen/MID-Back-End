@@ -10,13 +10,15 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 )
 
-type Product struct {
-	ProductID int    `json:"product_id"`
-	Product   string `json:"product"`
-	Owner     string `json:"owner"`
+type User struct {
+	Username string `json:"username"`
+	Fname    string `json:"fname"`
+	Lname    string `json:"lname"`
+	Email    string `json:"email"`
+	DOB      string `json:"dob"`
 }
 
-func GetProducts(w http.ResponseWriter, r *http.Request) {
+func GetUsers(w http.ResponseWriter, r *http.Request) {
 	tokenString := r.Header.Get("Authorization")
 	if len(tokenString) > 7 && tokenString[:7] == "Bearer " {
 		tokenString = tokenString[7:]
@@ -55,26 +57,26 @@ func GetProducts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	res, err := db.Query(`SELECT PRODUCT_ID, PRODUCT, OWNER FROM products`)
+	res, err := db.Query(`SELECT USERNAME, FNAME, LNAME, EMAIL_ADDR, DOB FROM users`)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
 	defer res.Close()
 
-	var products []Product
+	var users []User
 	for res.Next() {
-		var product Product
-		err = res.Scan(&product.ProductID, &product.Product, &product.Owner)
+		var user User
+		err = res.Scan(&user.Username, &user.Fname, &user.Lname, &user.Email, &user.DOB)
 		if err != nil {
 			fmt.Println(err)
 			return
 		}
 
-		products = append(products, product)
+		users = append(users, user)
 	}
 
-	jsonData, err := json.Marshal(products)
+	jsonData, err := json.Marshal(users)
 	if err != nil {
 		fmt.Println(err)
 		return
