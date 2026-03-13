@@ -1,0 +1,10 @@
+# Kredensial & konfigurasi lokal — jangan pernah di-push!
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# Binary hasil build Go
+*.exe
+MID
